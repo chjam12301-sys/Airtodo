@@ -35,3 +35,16 @@ HTML 使用短缓存语义；静态缓存名包含应用版本。Service Worker 
 ## 5. 数据边界
 
 GitHub Pages 只托管静态代码。用户创建的数据留在各自浏览器，不进入 GitHub、Actions 日志或 Pages 服务器。清理站点数据会丢失体验内容，发布新版本不会主动清空用户数据。
+
+## 6. 首次发布记录
+
+- 状态：已上线并完成线上移动视口自动验证。
+- 体验地址：`https://chjam12301-sys.github.io/Airtodo/`。
+- 源代码仓库：`https://github.com/chjam12301-sys/Airtodo`。
+- 分支与发布提交：`main` / `a2f6cf3`（Add Android PWA experience and development docs）。
+- 托管方式：GitHub Pages，`build_type=workflow`，HTTPS 强制开启。
+- 首次 Actions 运行：`50484703180`，部署成功。
+- 首次发布回滚点：本提交即首个可运行版本；后续版本应记录新的上一可用提交，不以空仓库作为应用回滚目标。
+- 线上验证：快速创建、AI 独立 Sheet、完成撤销、Focus 与重新规划、刷新持久化、离线重载及 360／390／412px 宽度检查通过。
+
+GitHub Actions 首次运行报告其官方 Action 的 Node.js 20 弃用提示；本次发布未因此失败。后续升级工作流 Action 版本时单独验证，不与产品交互变更混发。
