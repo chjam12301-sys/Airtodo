@@ -1,4 +1,4 @@
-const CACHE = 'airtodo-experience-v0.1.0';
+const CACHE = 'airtodo-experience-v0.1.1';
 const LOCAL = ['./', './index.html', './manifest.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(LOCAL)).then(() => self.skipWaiting()));

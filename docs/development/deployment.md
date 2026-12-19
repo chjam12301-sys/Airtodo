@@ -1,50 +1,79 @@
-# 部署与回滚
+# Airtodo：发布与回滚
 
-状态：现行｜托管：GitHub Pages（免费）｜更新：2026-12-19
+状态：现行｜目标环境：GitHub Pages（免费 HTTPS）｜更新：2026-12-19
 
-## 1. 发布链路
+## 1. 发布物与边界
 
-源代码位于 `web-experience/`，GitHub Actions 在 main 分支相关文件变化时发布。工作流只上传该目录，不打包 Flutter 构建产物、密钥或本机数据。
-
-```text
-本地提交 → main → GitHub Actions
-         → configure-pages → upload-pages-artifact → deploy-pages
-         → https://<account>.github.io/Airtodo/
-```
+- 发布目录：`web-experience/`。
+- 发布内容：`index.html`、`manifest.webmanifest`、`sw.js`、`assets/`、`scripts/`。
+- 不发布：`app/` Flutter 原型、用户本机数据、密钥、本机数据库、测试临时文件。
+- 目标环境：GitHub Pages 静态站点，入口 `https://chjam12301-sys.github.io/Airtodo/`。
 
 ## 2. 发布前检查
 
-- [ ] 入口 `index.html` 存在，资源全部使用相对路径。
-- [ ] manifest 与 Service Worker 版本已按需更新。
-- [ ] 无远程密钥、用户正文、`.env`、数据库文件。
-- [ ] 自动语法检查和关键流程通过。
-- [ ] 文档中的版本、变更和回滚点已更新。
+- [ ] `index.html` 存在，资源全部使用相对路径，无远程字体/脚本依赖。
+- [ ] `node web-experience/scripts/check.mjs` 通过。
+- [ ] manifest 与 Service Worker 缓存版本已更新（当前 `airtodo-experience-v0.1.1`）。
+- [ ] 无密钥、用户正文、`.env`、数据库文件。
+- [ ] 核心交互与数据保护流程通过。
+- [ ] 文档中的版本、当前事实和回滚点已更新。
+- [ ] 只暂存本任务相关文件，不把仓库中其他未跟踪文件混入提交。
 
 ## 3. 缓存策略
 
-HTML 使用短缓存语义；静态缓存名包含应用版本。Service Worker 安装时预缓存入口、manifest 与图标，激活时删除同应用旧缓存。不得永久保留所有历史版本。
+- 导航请求采用网络优先，成功时更新缓存的 `index.html`；离线时回退缓存页面。
+- 静态资源缓存优先并回填；缓存名包含应用版本。
+- Service Worker 激活时删除同应用旧缓存（`airtodo-experience-` 前缀），保留其他来源缓存。
+- 修改体验版代码时同步提升 `sw.js` 的 `CACHE` 版本。
 
-## 4. 回滚
+## 4. 发布步骤
 
-1. 在提交历史中定位上一个可用版本。
+```text
+本地修改 → check.mjs + Playwright 验证 → git commit → git push origin main
+         → GitHub Actions「Deploy Airtodo experience to GitHub Pages」
+         → configure-pages → upload-pages-artifact → deploy-pages
+         → 验证线上 URL
+```
+
+工作流文件：`.github/workflows/experience-pages.yml`。仅在 `main` 上 `web-experience/**` 或工作流文件变化时触发，也支持手动 `workflow_dispatch`。
+
+## 5. 发布后验证
+
+- HTTPS 可访问，页面标题与首屏正常。
+- 五 Tab、快速创建、AI Sheet、Focus、重新规划、刷新持久化、离线重载。
+- 数据保护分支：高版本、损坏数据、存储不可用、存储写入失败回滚。
+- 360 / 390 / 412px 宽度无横向溢出、无未处理脚本错误。
+- 区分 Actions 成功与用户真实可用，不只看工作流状态。
+
+## 6. 回滚
+
+1. 在提交历史中定位上一个可用版本（当前上一稳定版本：`6baffcd`）。
 2. 仅回退 `web-experience/` 与必要工作流文件，不回滚无关 PRD 或设计资料。
-3. 提升静态缓存版本，避免旧 Service Worker 继续提供旧资源。
-4. 重新发布并验证 Android 首屏、创建和读取。
-5. 在变更记录写明回滚原因、影响范围和恢复版本。
+3. 确保 `sw.js` 缓存版本更新，避免旧 Service Worker 继续提供旧资源。
+4. 重新发布并验证首屏、创建、读取、刷新持久化与目标平台。
+5. 在 GitHub Release / 提交记录中写明回滚原因、影响范围与恢复版本。
 
-## 5. 数据边界
+## 7. 数据边界
 
-GitHub Pages 只托管静态代码。用户创建的数据留在各自浏览器，不进入 GitHub、Actions 日志或 Pages 服务器。清理站点数据会丢失体验内容，发布新版本不会主动清空用户数据。
+GitHub Pages 只托管静态代码。用户创建的数据留在各自浏览器 `localStorage`，不进入 GitHub、Actions 日志或 Pages 服务器。清理站点数据会丢失体验内容，发布新版本不会主动清空用户数据；不兼容数据保护逻辑会阻止旧客户端静默覆盖。
 
-## 6. 首次发布记录
+## 8. 发布记录
 
-- 状态：已上线并完成线上移动视口自动验证。
+- 当前线上版本：v0.1.1（schema v1）。
 - 体验地址：`https://chjam12301-sys.github.io/Airtodo/`。
 - 源代码仓库：`https://github.com/chjam12301-sys/Airtodo`。
-- 分支与发布提交：`main` / `a2f6cf3`（Add Android PWA experience and development docs）。
 - 托管方式：GitHub Pages，`build_type=workflow`，HTTPS 强制开启。
-- 首次 Actions 运行：`50484703180`，部署成功。
-- 首次发布回滚点：本提交即首个可运行版本；后续版本应记录新的上一可用提交，不以空仓库作为应用回滚目标。
-- 线上验证：快速创建、AI 独立 Sheet、完成撤销、Focus 与重新规划、刷新持久化、离线重载及 360／390／412px 宽度检查通过。
+- 上一稳定版本：`6baffcd`（Record verified PWA deployment，v0.1.0）。
+- 首次发布提交：`a2f6cf3`（Add Android PWA experience and development docs）。
+- 当前版本代码提交与 Actions 运行记录：见下方「最近一次发布」。
+- 本轮线上验证：待本次发布后补充结果；仅在工作流成功且线上脚本通过后标记为已验证。
 
-GitHub Actions 首次运行报告其官方 Action 的 Node.js 20 弃用提示；本次发布未因此失败。后续升级工作流 Action 版本时单独验证，不与产品交互变更混发。
+## 9. 最近一次发布（v0.1.1）
+
+- 触发原因：修正本地数据高版本/损坏覆盖风险，并按产品开发 SOP 收敛开发文档。
+- 验证结果：待发布后更新。
+- 已知限制：真实 Android 真机的软键盘、系统返回、主屏幕安装和字体放大仍需人工确认。
+
+## 10. 发布备注
+
+GitHub Actions 官方 Action 的 Node.js 20 弃用提示不影响当前发布；后续升级 Action 版本时单独验证，不与产品交互变更混发。
