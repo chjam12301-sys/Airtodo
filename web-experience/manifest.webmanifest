@@ -1,0 +1,16 @@
+{
+  "name": "Airtodo · ADHD 外脑",
+  "short_name": "Airtodo",
+  "description": "无需登录的 Airtodo 交互体验版",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F5F1",
+  "theme_color": "#F7F5F1",
+  "lang": "zh-CN",
+  "icons": [
+    {"src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
