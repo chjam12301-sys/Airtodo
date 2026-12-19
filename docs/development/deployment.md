@@ -65,13 +65,14 @@ GitHub Pages 只托管静态代码。用户创建的数据留在各自浏览器 
 - 托管方式：GitHub Pages，`build_type=workflow`，HTTPS 强制开启。
 - 上一稳定版本：`6baffcd`（Record verified PWA deployment，v0.1.0）。
 - 首次发布提交：`a2f6cf3`（Add Android PWA experience and development docs）。
-- 当前版本代码提交与 Actions 运行记录：见下方「最近一次发布」。
-- 本轮线上验证：待本次发布后补充结果；仅在工作流成功且线上脚本通过后标记为已验证。
+- 当前版本代码提交：`7822de7`（fix: guard local data and align development docs）。
+- Actions 运行：`50487708418`（workflow `experience-pages.yml`，deploy job 成功）。
 
 ## 9. 最近一次发布（v0.1.1）
 
 - 触发原因：修正本地数据高版本/损坏覆盖风险，并按产品开发 SOP 收敛开发文档。
-- 验证结果：待发布后更新。
+- 线上版本核对：`sw.js` 缓存为 `airtodo-experience-v0.1.1`，页面显示 `Airtodo Experience v0.1.1`。
+- 线上验证（GitHub Pages 与本地同一套 Playwright 移动视口脚本）：五 Tab、快速创建、详情与子任务、完成撤销、闪念、独立 AI Sheet、Focus 卡住与重新规划、刷新持久化、离线重载、360/390/412px 无溢出、无未处理脚本错误全部通过；数据保护五项 DG-1 至 DG-5 全部通过。
 - 已知限制：真实 Android 真机的软键盘、系统返回、主屏幕安装和字体放大仍需人工确认。
 
 ## 10. 发布备注
