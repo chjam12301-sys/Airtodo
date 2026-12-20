@@ -1,0 +1,11 @@
+{
+  "name": "airtodo-e2e",
+  "private": true,
+  "scripts": {
+    "test": "bash ./run.sh",
+    "test:online": "TEST_BASE_URL=https://chjam12301-sys.github.io/Airtodo/ bash ./run.sh"
+  },
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

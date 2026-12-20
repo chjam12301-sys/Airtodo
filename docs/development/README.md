@@ -36,7 +36,15 @@ node /Users/sunnycao/Airtodo/web-experience/scripts/check.mjs
 
 检查内容：HTML 内联脚本语法、`sw.js` 语法、manifest 必填字段和图标资源存在性。
 
-完整交互验证按 [测试与验收](./testing-strategy.md) 执行；最近一次使用 Playwright + 本机 Chrome 在 Android 视口验证核心路径、离线重载和数据保护分支。
+端到端回归：
+
+```bash
+cd e2e
+npm install
+npm test
+```
+
+完整交互验证按 [测试与验收](./testing-strategy.md) 执行；最近一次使用 Playwright + Chrome/Chromium 在 Android 视口验证核心路径、离线重载和数据保护分支。
 
 发布方式：推送到 `main` 且 `web-experience/**` 或工作流文件变化时，GitHub Actions 自动发布到 GitHub Pages。配置见 [发布与回滚](./deployment.md)。
 
@@ -51,6 +59,7 @@ node /Users/sunnycao/Airtodo/web-experience/scripts/check.mjs
 │   ├── assets/                 # 图标
 │   └── scripts/check.mjs       # 本机结构检查脚本
 ├── docs/development/           # 本文档体系
+├── e2e/                        # Playwright 核心回归与数据保护测试
 ├── .github/workflows/experience-pages.yml
 └── app/                        # 早期 Flutter 原型，不在体验版链路内
 ```
@@ -91,7 +100,17 @@ PRD 与设计稿是上游：`docs/产品需求文档｜ADHD 外脑.md` 定义产
 5. 发现 PRD、设计与实现冲突时先标记，再以最新用户明确决策为准统一修订，不在代码中私自选一种解释。
 6. 不要提交密钥、本机数据库、用户内容、`__pycache__` 或构建垃圾。
 
-## 8. 当前待办与续作入口
+## 8. 云电脑与手机协作
+
+云电脑工作目录固定为：
+
+- 公开仓库：`/home/user/Airtodo`（`web-experience/` + `docs/development/`，推送后自动发布 Pages）。
+- 私有工作区：`/home/user/Airtodo-workspace`（产品 PRD、方案、计划与源码快照）。
+- 同步入口：`bash /home/user/airtodo-sync.sh`（拉取两个仓库并报告版本）。
+
+Mac 本地修改产品资料后，通过 `/Users/sunnycao/Airtodo-workspace/sync-from-mac.sh` 推送到私有工作区；云电脑任务开始前先执行同步入口。手机端在豆包 App「工作任务」模式选择云电脑，用固定指令说明两个目录先读 `docs/development/README.md` 与 `product-development-sop`。
+
+## 9. 当前待办与续作入口
 
 - 真实 Android 真机人工确认：软键盘、触摸手感、系统返回、安装到主屏幕、字体放大。
 - 体验版已知限制见测试结论文档；真实 AI、云同步、系统日历权限属于后续生产阶段，不在本轮体验版内假装实现。

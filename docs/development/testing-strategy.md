@@ -18,7 +18,7 @@
 
 ## 2. 环境
 
-- 本机：macOS + Node.js 22 + 本机 Google Chrome；使用 Playwright 移动设备模拟。
+- 本机：macOS 或 Linux 云主机 + Node.js 22 + Chrome/Chromium；使用 Playwright 移动设备模拟。
 - 主视口：390×844，isMobile + hasTouch；补测 360×844 与 412×844 宽度。
 - 本地服务：`python3 -m http.server 4173 --bind 127.0.0.1 --directory web-experience`。
 - 线上环境：GitHub Pages，HTTPS。
@@ -31,6 +31,17 @@ node /Users/sunnycao/Airtodo/web-experience/scripts/check.mjs
 ```
 
 覆盖：内联脚本语法、Service Worker 语法、`check.mjs` 自身语法、manifest 的 `start_url` / `scope`、图标资源存在、Service Worker 缓存版本格式。
+
+端到端回归与数据保护专项位于仓库根 `e2e/`，不会随 `web-experience/` 发布到 Pages：
+
+```bash
+cd e2e
+npm install
+npm test                  # 本地 4173 自动启停静态服务器
+npm run test:online       # 验证线上 GitHub Pages
+```
+
+Linux 云主机默认浏览器路径为 `/usr/local/bin/chromium`，可通过 `CHROME_PATH` 覆盖；Mac 默认使用本机 Google Chrome。
 
 ## 4. Android 核心验收路径
 
