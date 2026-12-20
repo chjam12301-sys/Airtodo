@@ -110,6 +110,8 @@ PRD 与设计稿是上游：`docs/产品需求文档｜ADHD 外脑.md` 定义产
 
 Mac 本地修改产品资料后，通过 `/Users/sunnycao/Airtodo-workspace/sync-from-mac.sh` 推送到私有工作区；云电脑任务开始前先执行同步入口。手机端在豆包 App「工作任务」模式选择云电脑，用固定指令说明两个目录先读 `docs/development/README.md` 与 `product-development-sop`。
 
+完整链路、手机端固定指令与常见问题见 [云电脑与手机协作](./cloud-workflow.md)。
+
 ## 9. 当前待办与续作入口
 
 - 真实 Android 真机人工确认：软键盘、触摸手感、系统返回、安装到主屏幕、字体放大。
