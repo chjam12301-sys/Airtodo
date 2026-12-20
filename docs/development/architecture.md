@@ -81,6 +81,6 @@ web-experience/index.html
 1. 不把体验版 `localStorage` schema 直接当作生产数据库 schema。
 2. 写操作经 `mutate()`；存储不可用或数据不兼容时不得写入。
 3. 页面切换保留对象 ID；草稿与已保存对象分开。
-4. Service Worker 缓存名随版本更新（当前 `airtodo-experience-v0.1.1`），升级后删除旧缓存。
+4. Service Worker 缓存名随版本更新（当前 `airtodo-experience-v0.1.2`），升级后删除旧缓存。
 5. 运行 `node web-experience/scripts/check.mjs` 检查脚本语法、manifest 与图标资源。
 6. 数据保护分支与核心交互由 [测试与验收](./testing-strategy.md) 的用例验证；真机行为需单独人工确认。

@@ -86,7 +86,7 @@ bash scripts/iteration-closeout.sh --all --message "<本次变更摘要>"
 | 数据权威 | 当前浏览器 `localStorage`，键 `airtodo.experience.v1` | 生产目标为本地 SQLite + 授权云端账本 |
 | 数据保护 | 遇到高版本、损坏数据或存储不可用时停止写入并提示 | 不静默覆盖；需用户显式确认重置 |
 | 外部服务 | 无真实账号、云同步、系统日历与模型调用 | AI、日历与同步均为后续独立阶段 |
-| 当前版本 | 0.1.1 · schema v1 | |
+| 当前版本 | 0.1.2 · schema v1 | |
 | 发布地址 | `https://chjam12301-sys.github.io/Airtodo/` | GitHub Pages + HTTPS |
 | 测试证据 | `scripts/check.mjs` + Playwright 移动视口验证 | 真实 Android 系统行为仍需人工确认 |
 
