@@ -35,6 +35,15 @@ bash scripts/iteration-closeout.sh --all --message "<本次变更摘要>"
 bash scripts/iteration-closeout.sh --workspace --message "<说明>"
 ```
 
+## Mac 本地自动同步
+
+Mac 上由 launchd 用户代理 `com.sunnycao.airtodo-sync` 每 3 分钟运行 `/Users/sunnycao/airtodo-mac-sync.sh`：
+
+- 公开仓库自动 fetch 并快进拉取远端更新；发现 `web-experience/`、`docs/development/`、`e2e/`、`scripts/`、`AGENTS.md`、`.github/workflows/` 变更且文件静默 120 秒后，自动调用 `scripts/iteration-closeout.sh --release` 完成检查、提交、推送、按需等待发布与线上冒烟验证。
+- 私有工作区自动拉取云电脑推送的新内容，将较新的产品资料回写到 Mac 本地，再通过 `sync-from-mac.sh` 提交推送。
+- 日志：`~/Library/Logs/airtodo-mac-sync.log`。
+- 手动触发：`launchctl kickstart -k gui/$(id -u)/com.sunnycao.airtodo-sync`，或直接运行 `bash /Users/sunnycao/airtodo-mac-sync.sh`。
+
 ## 约束
 
 - 测试失败不得跳过或伪造通过，先修复再交付。
