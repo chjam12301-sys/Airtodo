@@ -5,7 +5,7 @@
 ## 快速运行
 
 ```bash
-cd /Users/sunnycao/Airtodo/web-experience
+cd web-experience
 python3 -m http.server 4173
 ```
 
@@ -14,7 +14,7 @@ python3 -m http.server 4173
 ## 静态检查
 
 ```bash
-node /Users/sunnycao/Airtodo/web-experience/scripts/check.mjs
+node web-experience/scripts/check.mjs
 ```
 
 ## 目录
@@ -28,3 +28,13 @@ node /Users/sunnycao/Airtodo/web-experience/scripts/check.mjs
 ## 数据与边界
 
 数据键名 `airtodo.experience.v1`，只保存在当前浏览器。高版本、损坏或不可用存储会阻断写入并保留原数据；重置必须由用户确认。真实账号、云同步、系统日历、通知、附件读取和模型调用不在体验版内。
+
+## 迭代收尾
+
+修改完成后在仓库根执行：
+
+```bash
+bash scripts/iteration-closeout.sh --release --message "<本次变更摘要>"
+```
+
+脚本自动完成检查、本地/线上回归、提交推送与 Pages 发布校验；默认流程见根目录 `AGENTS.md`。
