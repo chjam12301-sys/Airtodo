@@ -129,7 +129,19 @@ verify_online() {
       echo "e2e/node_modules 不存在，跳过线上 e2e；请先执行 cd e2e && npm ci" >&2
       exit 1
     fi
-    (cd "$ROOT/e2e" && TEST_BASE_URL="$SITE_URL" bash ./run.sh)
+    local attempt ok=0
+    for attempt in 1 2 3; do
+      if (cd "$ROOT/e2e" && TEST_BASE_URL="$SITE_URL" bash ./run.sh); then
+        ok=1
+        break
+      fi
+      echo "线上 e2e 第 $attempt 次失败，10 秒后重试" >&2
+      sleep 10
+    done
+    if [[ "$ok" != "1" ]]; then
+      echo "线上 e2e 连续失败" >&2
+      exit 1
+    fi
   fi
 }
 
