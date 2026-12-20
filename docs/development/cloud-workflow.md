@@ -76,18 +76,17 @@ bash /home/user/Airtodo/scripts/iteration-closeout.sh --all --message "<本次�
 
 ## 4. 手机端操作
 
-在豆包 App 打开「工作任务」模式，选择「云电脑」，发送下面的固定指令（只需替换「任务」部分）：
+在豆包 App 打开「工作任务」模式，选择「云电脑」并选中 Airtodo 项目后，直接发送任务即可，像聊天一样，例如：
 
 ```text
-项目：/home/user/Airtodo
-产品资料：/home/user/Airtodo-workspace
-
-先执行 bash /home/user/airtodo-sync.sh，并阅读 /home/user/Airtodo/AGENTS.md、/home/user/Airtodo/docs/development/README.md 与 product-development-sop 技能。
-
-任务：<例如：优化 NOW 页待办卡片信息密度，先给方案，确认后更新设计稿、PRD 与线上体验版。>
+把 NOW 页的待办卡片再精简约一点，完成后同步更新 PRD 和线上体验版。
 ```
 
-不需要在 prompt 里写检查、推送、发布、验证、同步步骤；它们属于默认收尾流程。
+不需要再附带项目路径、同步命令、检查、发布或私有仓库同步步骤。
+
+云电脑已配置用户级 Skill `airtodo-project`：当任务属于 Airtodo，或包含 NOW、待办、闪念、日历、看板、捕获坞、AI 输入框、Speed Dial、PRD、设计稿对齐、体验版等关键词时，助手会自动加载该 Skill，执行同步、进入项目目录、读取 `AGENTS.md` 与 `product-development-sop`，并按默认收尾流程处理。
+
+如果任务描述比较泛，带上「Airtodo」三个字可提高命中稳定性。初次创建的 Skill 在新对话中生效；已有旧对话如未识别，可新开云电脑任务或说一句「处理 Airtodo 项目」切入。
 
 ## 5. 常见问题
 

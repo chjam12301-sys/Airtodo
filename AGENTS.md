@@ -4,6 +4,8 @@
 
 ## 开始前
 
+- 云电脑项目入口 Skill：`airtodo-project`（自动触发，负责同步与固定目录）
+- 用户只需描述任务；不要要求用户补充项目路径、同步命令或收尾步骤
 - 云电脑先执行：`bash /home/user/airtodo-sync.sh`
 - 阅读：`docs/development/README.md`、`docs/development/testing-strategy.md`
 - 产品资料位于私有工作区：`/home/user/Airtodo-workspace`（Mac 为 `/Users/sunnycao/Airtodo-workspace`）
