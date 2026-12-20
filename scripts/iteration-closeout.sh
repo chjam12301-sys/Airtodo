@@ -59,50 +59,48 @@ run_checks() {
   (cd "$ROOT/e2e" && npm test)
 }
 
-wait_for_pages() {
-  local sha="$1"
-  echo "== 等待 GitHub Actions 发布（$sha 前 8 位：${sha:0:8}）"
-  python3 - "$REPO_SLUG" "$sha" <<'PY'
-import json
-import sys
-import time
-import urllib.request
+wait_for_deploy() {
+  local old_sha="$1"
+  local new_sha="$2"
+  local changed_web
+  changed_web="$(git diff --name-only "$old_sha" "$new_sha" -- web-experience || true)"
+  if [[ -z "$changed_web" ]]; then
+    echo "== 仅工作流变更，等待 10 秒后校验线上 URL"
+    sleep 10
+    return 0
+  fi
 
-slug, sha = sys.argv[1], sys.argv[2]
-deadline = time.time() + 240
-last = None
-while time.time() < deadline:
-    url = f"https://api.github.com/repos/{slug}/actions/runs?head_sha={sha}&per_page=20"
-    req = urllib.request.Request(url, headers={"User-Agent": "airtodo-closeout"})
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            data = json.load(resp)
-    except Exception as exc:
-        print(f"查询 Actions 失败，重试：{exc}", flush=True)
-        time.sleep(5)
-        continue
-    runs = data.get("workflow_runs") or []
-    if not runs:
-        if last != "none":
-            print("等待 workflow 触发…", flush=True)
-            last = "none"
-        time.sleep(5)
-        continue
-    run = runs[0]
-    state = f"{run.get('name')} | {run.get('status')} | {run.get('conclusion') or '-'}"
-    if state != last:
-        print(state, flush=True)
-        last = state
-    if run.get("status") == "completed":
-        if run.get("conclusion") == "success":
-            print(f"发布成功：{run.get('html_url')}", flush=True)
-            sys.exit(0)
-        print(f"发布未成功：{run.get('html_url')}", flush=True)
-        sys.exit(1)
-    time.sleep(5)
-print("等待 GitHub Actions 超时", flush=True)
-sys.exit(1)
-PY
+  local files=()
+  while IFS= read -r line; do
+    [[ -n "$line" ]] && files+=("$line")
+  done <<< "$changed_web"
+  local expected=()
+  local f
+  for f in "${files[@]}"; do
+    expected+=("$(git rev-parse "$new_sha:$f")")
+  done
+
+  echo "== 等待 GitHub Pages 发布（校验 ${#files[@]} 个 web-experience 文件）"
+  local ok=0
+  local attempt rel actual
+  for attempt in $(seq 1 80); do
+    ok=1
+    for i in "${!files[@]}"; do
+      rel="${files[$i]#web-experience/}"
+      actual="$(curl -fsS "${SITE_URL}${rel}" 2>/dev/null | git hash-object --stdin || true)"
+      if [[ "$actual" != "${expected[$i]}" ]]; then
+        ok=0
+        break
+      fi
+    done
+    if [[ "$ok" == "1" ]]; then
+      echo "Pages 已发布：线上文件与提交 ${new_sha:0:8} 一致"
+      return 0
+    fi
+    sleep 3
+  done
+  echo "等待 GitHub Pages 发布超时，线上文件仍与提交 ${new_sha:0:8} 不一致" >&2
+  exit 1
 }
 
 verify_online() {
@@ -140,6 +138,8 @@ release_public() {
 
   echo "== 提交公开仓库"
   git fetch origin
+  local old_remote
+  old_remote="$(git rev-parse origin/main)"
   local allowed=(web-experience docs/development e2e scripts AGENTS.md .github/workflows)
   git add -A -- "${allowed[@]}"
   if git diff --cached --quiet; then
@@ -158,9 +158,9 @@ release_public() {
   echo "已推送公开仓库：$sha $(git log -1 --pretty=%s)"
 
   local changed
-  changed="$(git show --pretty='' --name-only "$sha")"
+  changed="$(git diff --name-only "$old_remote" "$sha")"
   if grep -qE '^(web-experience/|\.github/workflows/)' <<<"$changed"; then
-    wait_for_pages "$sha"
+    wait_for_deploy "$old_remote" "$sha"
     verify_online
   else
     echo "本次变更不包含 web-experience/ 或工作流文件，未触发 Pages 发布"
