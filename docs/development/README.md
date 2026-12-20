@@ -31,7 +31,7 @@ python3 -m http.server 4173
 本机静态检查：
 
 ```bash
-node /Users/sunnycao/Airtodo/web-experience/scripts/check.mjs
+node web-experience/scripts/check.mjs
 ```
 
 检查内容：HTML 内联脚本语法、`sw.js` 语法、manifest 必填字段和图标资源存在性。
@@ -40,9 +40,23 @@ node /Users/sunnycao/Airtodo/web-experience/scripts/check.mjs
 
 ```bash
 cd e2e
-npm install
+npm ci
 npm test
 ```
+
+### 迭代收尾自动化
+
+每次迭代完成后的检查、发布、线上验证与私有工作区同步由脚本统一处理，用户不需要在 prompt 中重复这些步骤：
+
+```bash
+bash scripts/iteration-closeout.sh --all --message "<本次变更摘要>"
+```
+
+- `--release`：只收尾公开仓库（检查 → 提交允许目录 → 推送 → 按需等待 Pages 发布 → 校验线上 URL 与线上回归）。
+- `--workspace`：只提交并推送私有工作区。
+- `--all`：公开仓库与私有工作区一起收尾。
+- 仅修改开发文档时可加 `--skip-tests`；发布后不想跑完整线上回归可加 `--skip-online-e2e`。
+- 规则与提交范围见根目录 `AGENTS.md`。
 
 完整交互验证按 [测试与验收](./testing-strategy.md) 执行；最近一次使用 Playwright + Chrome/Chromium 在 Android 视口验证核心路径、离线重载和数据保护分支。
 

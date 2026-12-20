@@ -37,6 +37,8 @@
 
 工作流文件：`.github/workflows/experience-pages.yml`。仅在 `main` 上 `web-experience/**` 或工作流文件变化时触发，也支持手动 `workflow_dispatch`。
 
+标准迭代收尾由 `bash scripts/iteration-closeout.sh --release --message "<说明>"`（或 `--all`）自动执行：先跑静态检查与本地 e2e，再提交允许目录并推送，按需等待 Actions 发布、校验线上 URL 并跑线上 e2e。
+
 ## 5. 发布后验证
 
 - HTTPS 可访问，页面标题与首屏正常。
