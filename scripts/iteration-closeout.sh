@@ -139,14 +139,19 @@ release_public() {
   run_checks
 
   echo "== 提交公开仓库"
+  git fetch origin
   local allowed=(web-experience docs/development e2e scripts AGENTS.md .github/workflows)
   git add -A -- "${allowed[@]}"
   if git diff --cached --quiet; then
-    echo "公开仓库没有需要提交的变更"
-    return 0
+    if [[ -z "$(git log origin/main..HEAD --oneline 2>/dev/null)" ]]; then
+      echo "公开仓库没有需要提交的变更"
+      return 0
+    fi
+    echo "公开仓库有已提交但未推送的本地提交，继续推送"
+  else
+    git commit -m "$MESSAGE"
   fi
 
-  git commit -m "$MESSAGE"
   git push origin main
   local sha
   sha="$(git rev-parse HEAD)"
