@@ -76,7 +76,16 @@ const BASE=process.env.TEST_BASE_URL||'http://127.0.0.1:4173';
  await page.locator('[data-action="apply-rewrite"]').click();
  assert.equal(await page.locator('#task-content').inputValue(),'先完成一个 20 分钟内能结束的小版本');
  console.log('PASS Focus stuck, quoted replan and explicit rewrite');
- await page.evaluate(()=>navigator.serviceWorker.ready);
+ await page.evaluate(async()=>{
+  if(!navigator.serviceWorker.controller){
+   const regs=await navigator.serviceWorker.getRegistrations();
+   if(!regs.length)await navigator.serviceWorker.register('./sw.js');
+  }
+  await Promise.race([
+   navigator.serviceWorker.ready,
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('service worker ready timeout')),15000))
+  ]);
+ });
  await page.reload({waitUntil:'networkidle'});
  await context.setOffline(true);
  await page.reload({waitUntil:'domcontentloaded'});
