@@ -129,7 +129,7 @@ verify_online() {
       echo "e2e/node_modules 不存在，跳过线上 e2e；请先执行 cd e2e && npm ci" >&2
       exit 1
     fi
-    (cd "$ROOT/e2e" && TEST_BASE_URL="$SITE_URL" node test.js && node storage-guard.js)
+    (cd "$ROOT/e2e" && TEST_BASE_URL="$SITE_URL" bash ./run.sh)
   fi
 }
 
