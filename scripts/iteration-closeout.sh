@@ -10,6 +10,7 @@ MODE="check"
 MESSAGE=""
 SKIP_TESTS=0
 SKIP_ONLINE_E2E=0
+FULL_ONLINE=0
 
 usage() {
   cat <<'EOF'
@@ -20,8 +21,9 @@ usage() {
 --release：检查后提交公开仓库允许目录、推送 main，必要时等待 Pages 发布并验证线上。
 --workspace：只提交并推送私有工作区。
 --all：公开仓库收尾 + 私有工作区收尾。
---skip-tests：跳过静态检查与本地 e2e（仅文档/资料变更）。
---skip-online-e2e：发布后只做线上 URL 健康检查，不跑完整线上 e2e。
+--skip-tests：跳过静态检查与本地 e2e（仅改文档时通常会自动跳过）。
+--skip-online-e2e：发布后只做线上 URL 健康检查，不跑线上 e2e。
+--full-online：发布后运行线上完整 e2e（默认只跑线上冒烟回归）。
 --help：显示本说明。
 EOF
 }
@@ -35,6 +37,7 @@ while [[ $# -gt 0 ]]; do
     --message) MESSAGE="${2:-}"; shift 2 ;;
     --skip-tests) SKIP_TESTS=1; shift ;;
     --skip-online-e2e) SKIP_ONLINE_E2E=1; shift ;;
+    --full-online) FULL_ONLINE=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "未知参数：$1" >&2; usage; exit 2 ;;
   esac
@@ -44,9 +47,29 @@ if [[ -z "$MESSAGE" ]]; then
   MESSAGE="chore: iteration update $(date '+%Y-%m-%d %H:%M')"
 fi
 
+collect_changed_paths() {
+  if git rev-parse --verify origin/main >/dev/null 2>&1; then
+    git diff --name-only origin/main 2>/dev/null || true
+  else
+    git diff --name-only HEAD 2>/dev/null || true
+    git diff --cached --name-only 2>/dev/null || true
+  fi
+  git ls-files --others --exclude-standard 2>/dev/null || true
+}
+
+changes_require_runtime_tests() {
+  local changed
+  changed="$(collect_changed_paths | sort -u)"
+  grep -qE '^(web-experience/|e2e/|scripts/|\.github/workflows/|AGENTS\.md$)' <<<"$changed"
+}
+
 run_checks() {
   if [[ "$SKIP_TESTS" == "1" ]]; then
     echo "== 跳过测试（--skip-tests）"
+    return 0
+  fi
+  if ! changes_require_runtime_tests; then
+    echo "== 仅文档/资料变更，自动跳过静态检查与本地 e2e"
     return 0
   fi
   echo "== 静态检查"
@@ -124,34 +147,41 @@ verify_online() {
   echo "线上 URL 可访问（HTTP 200）"
 
   if [[ "$SKIP_ONLINE_E2E" == "0" ]]; then
-    echo "== 线上 e2e"
+    local e2e_label="冒烟"
+    local e2e_cmd=(bash ./run.sh smoke)
+    if [[ "$FULL_ONLINE" == "1" ]]; then
+      e2e_label="完整"
+      e2e_cmd=(bash ./run.sh)
+    fi
+    echo "== 线上 ${e2e_label} e2e"
     if [[ ! -d "$ROOT/e2e/node_modules" ]]; then
       echo "e2e/node_modules 不存在，跳过线上 e2e；请先执行 cd e2e && npm ci" >&2
       exit 1
     fi
     local attempt ok=0
     for attempt in 1 2 3; do
-      if (cd "$ROOT/e2e" && TEST_BASE_URL="$SITE_URL" bash ./run.sh); then
+      if (cd "$ROOT/e2e" && TEST_BASE_URL="$SITE_URL" "${e2e_cmd[@]}"); then
         ok=1
         break
       fi
-      echo "线上 e2e 第 $attempt 次失败，10 秒后重试" >&2
+      echo "线上 ${e2e_label} e2e 第 $attempt 次失败，10 秒后重试" >&2
       sleep 10
     done
     if [[ "$ok" != "1" ]]; then
-      echo "线上 e2e 连续失败" >&2
+      echo "线上 ${e2e_label} e2e 连续失败" >&2
       exit 1
     fi
   fi
 }
 
 release_public() {
-  run_checks
-
-  echo "== 提交公开仓库"
   git fetch origin
   local old_remote
   old_remote="$(git rev-parse origin/main)"
+
+  run_checks
+
+  echo "== 提交公开仓库"
   local allowed=(web-experience docs/development e2e scripts AGENTS.md .github/workflows)
   git add -A -- "${allowed[@]}"
   if git diff --cached --quiet; then

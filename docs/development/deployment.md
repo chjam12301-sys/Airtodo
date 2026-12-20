@@ -1,6 +1,6 @@
 # Airtodo：发布与回滚
 
-状态：现行｜目标环境：GitHub Pages（免费 HTTPS）｜更新：2026-12-19
+状态：现行｜目标环境：GitHub Pages（免费 HTTPS）｜更新：2026-12-20
 
 ## 1. 发布物与边界
 
@@ -37,12 +37,12 @@
 
 工作流文件：`.github/workflows/experience-pages.yml`。仅在 `main` 上 `web-experience/**` 或工作流文件变化时触发，也支持手动 `workflow_dispatch`。
 
-标准迭代收尾由 `bash scripts/iteration-closeout.sh --release --message "<说明>"`（或 `--all`）自动执行：先跑静态检查与本地 e2e，再提交允许目录并推送，按需等待 Actions 发布、校验线上 URL 并跑线上 e2e。
+标准迭代收尾由 `bash scripts/iteration-closeout.sh --release --message "<说明>"`（或 `--all`）自动执行：先跑静态检查与本地完整 e2e，再提交允许目录并推送，按需等待 Actions 发布、校验线上 URL 并跑线上冒烟回归；发布级验证加 `--full-online` 跑线上完整回归。
 
 ## 5. 发布后验证
 
 - HTTPS 可访问，页面标题与首屏正常。
-- 五 Tab、快速创建、AI Sheet、Focus、重新规划、刷新持久化、离线重载。
+- 常规迭代自动跑线上冒烟；发版前跑完整线上回归：五 Tab、快速创建、AI Sheet、Focus、重新规划、刷新持久化、离线重载。
 - 数据保护分支：高版本、损坏数据、存储不可用、存储写入失败回滚。
 - 360 / 390 / 412px 宽度无横向溢出、无未处理脚本错误。
 - 区分 Actions 成功与用户真实可用，不只看工作流状态。

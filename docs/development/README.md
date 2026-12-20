@@ -52,10 +52,11 @@ npm test
 bash scripts/iteration-closeout.sh --all --message "<本次变更摘要>"
 ```
 
-- `--release`：只收尾公开仓库（检查 → 提交允许目录 → 推送 → 按需等待 Pages 发布 → 校验线上 URL 与线上回归）。
+- `--release`：只收尾公开仓库（检查 → 提交允许目录 → 推送 → 按需等待 Pages 发布 → 校验线上 URL 与线上冒烟回归）。
 - `--workspace`：只提交并推送私有工作区。
 - `--all`：公开仓库与私有工作区一起收尾。
-- 仅修改开发文档时可加 `--skip-tests`；发布后不想跑完整线上回归可加 `--skip-online-e2e`。
+- 仅修改开发文档时脚本会自动跳过静态检查与本地 e2e；`--skip-tests` 仍可手动强制跳过。
+- 线上默认跑冒烟回归；需要发布级完整线上回归时加 `--full-online`，完全跳过线上 e2e 可加 `--skip-online-e2e`。
 - 规则与提交范围见根目录 `AGENTS.md`。
 
 完整交互验证按 [测试与验收](./testing-strategy.md) 执行；最近一次使用 Playwright + Chrome/Chromium 在 Android 视口验证核心路径、离线重载和数据保护分支。

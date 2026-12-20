@@ -59,7 +59,14 @@ cd /home/user/Airtodo/e2e
 npm test
 ```
 
-验证线上版本：
+线上冒烟回归（日常收尾默认）：
+
+```bash
+cd /home/user/Airtodo/e2e
+npm run test:smoke
+```
+
+线上完整回归（发布级验证）：
 
 ```bash
 cd /home/user/Airtodo/e2e
@@ -72,7 +79,7 @@ npm run test:online
 bash /home/user/Airtodo/scripts/iteration-closeout.sh --all --message "<本次变更摘要>"
 ```
 
-仓库根目录 `AGENTS.md` 已把该脚本约定为默认收尾流程：静态检查、本地 e2e、公开仓库提交推送、按需等待 GitHub Actions 发布与线上验证、私有工作区同步都会自动执行。
+仓库根目录 `AGENTS.md` 已把该脚本约定为默认收尾流程：静态检查、本地完整 e2e（仅文档变更自动跳过）、公开仓库提交推送、按需等待 GitHub Actions 发布与线上 URL / 冒烟回归、私有工作区同步都会自动执行；需要线上完整回归时加 `--full-online`。
 
 ## 4. 手机端操作
 

@@ -22,16 +22,12 @@ bash scripts/iteration-closeout.sh --all --message "<本次变更摘要>"
 脚本按顺序执行：
 
 1. 静态检查 `node web-experience/scripts/check.mjs`
-2. 本地端到端回归 `e2e/`（核心交互、离线缓存、数据保护）
+2. 本地完整端到端回归 `e2e/`（核心交互、离线缓存、数据保护）
 3. 仅提交公开仓库允许目录，推送 `main`
-4. 若变更包含 `web-experience/` 或工作流文件：等待 GitHub Actions 发布，校验线上 URL，并运行线上端到端回归
+4. 若变更包含 `web-experience/` 或工作流文件：等待 GitHub Actions 发布，校验线上 URL，并默认运行线上冒烟回归；发布级验证可加 `--full-online` 运行完整线上回归
 5. 若私有工作区有变更：提交并推送私有仓库
 
-只改开发文档时可使用：
-
-```bash
-bash scripts/iteration-closeout.sh --release --message "<说明>" --skip-tests
-```
+只修改开发文档或产品资料时，脚本会自动跳过静态检查与本地 e2e，无需手动加 `--skip-tests`。
 
 只同步产品资料/私有工作区时使用：
 

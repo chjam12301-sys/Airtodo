@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "bash ./run.sh",
+    "test:smoke": "TEST_BASE_URL=https://chjam12301-sys.github.io/Airtodo/ bash ./run.sh smoke",
     "test:online": "TEST_BASE_URL=https://chjam12301-sys.github.io/Airtodo/ bash ./run.sh"
   },
   "dependencies": {

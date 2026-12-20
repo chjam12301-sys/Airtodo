@@ -1,6 +1,6 @@
 # Airtodo：测试与验收
 
-状态：现行｜范围：Android PWA 体验版｜更新：2026-12-19
+状态：现行｜范围：Android PWA 体验版｜更新：2026-12-20
 
 ## 1. 测试范围与风险
 
@@ -36,12 +36,15 @@ node /Users/sunnycao/Airtodo/web-experience/scripts/check.mjs
 
 ```bash
 cd e2e
-npm install
-npm test                  # 本地 4173 自动启停静态服务器
-npm run test:online       # 验证线上 GitHub Pages
+npm ci
+npm test                  # 本地完整回归：自动启停 4173 静态服务器
+npm run test:smoke        # 线上冒烟回归（日常迭代收尾使用）
+npm run test:online       # 线上完整回归（发布级验证使用）
 ```
 
 Linux 云主机默认浏览器路径为 `/usr/local/bin/chromium`，可通过 `CHROME_PATH` 覆盖；Mac 默认使用本机 Google Chrome。
+
+日常收尾默认跑本地完整回归 + 线上冒烟回归；`iteration-closeout.sh --full-online` 会改为线上完整回归。仅文档/资料变更时自动跳过浏览器测试，不减少本地核心覆盖。
 
 ## 4. Android 核心验收路径
 

@@ -4,7 +4,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PORT="${PORT:-4173}"
 BASE="${TEST_BASE_URL:-http://127.0.0.1:${PORT}}"
+SUITE="${1:-full}"
 SERVER_PID=""
+
+if [[ "$SUITE" != "full" && "$SUITE" != "smoke" ]]; then
+  echo "未知测试套件：$SUITE（可选：full、smoke）" >&2
+  exit 2
+fi
 
 cleanup() {
   if [[ -n "$SERVER_PID" ]]; then
@@ -25,5 +31,9 @@ fi
 
 export TEST_BASE_URL="$BASE"
 cd "$ROOT/e2e"
-node test.js
-node storage-guard.js
+if [[ "$SUITE" == "smoke" ]]; then
+  node smoke.js
+else
+  node test.js
+  node storage-guard.js
+fi
