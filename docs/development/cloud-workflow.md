@@ -42,9 +42,11 @@ Mac 两个仓库均已配置 SSH 443 专用部署密钥，以及本地同步/发
 
 ### Mac 自动同步
 
-Mac 上通过 launchd 用户代理 `com.sunnycao.airtodo-sync` 每 3 分钟运行 `/Users/sunnycao/airtodo-mac-sync.sh`：
+Mac 上通过 launchd 用户代理 `com.sunnycao.airtodo-sync` 常驻运行 `/Users/sunnycao/airtodo-watch.js`：
 
-- 公开仓库自动 fetch 并快进拉取；公开目录有改动且静默 120 秒后，自动调用 `scripts/iteration-closeout.sh --release` 完成检查、提交、推送、按需等待 Pages 发布与线上冒烟验证。
+- 文件事件驱动：监听 `/Users/sunnycao/Airtodo` 的有效文件变化，本地改动静默 90 秒后触发 `/Users/sunnycao/airtodo-mac-sync.sh`。
+- 每 15 分钟仅做一次远端拉取与补同步，用于接收云电脑推送。
+- 公开目录有静默 60 秒后的改动时，自动调用 `scripts/iteration-closeout.sh --release` 完成检查、提交、推送、按需等待 Pages 发布与线上冒烟验证。
 - 私有工作区自动拉取远端更新并回写到 Mac 本地产品资料目录，再通过 `sync-from-mac.sh` 提交推送。
 - 查看日志：`tail -f ~/Library/Logs/airtodo-mac-sync.log`。
 - 手动立即触发：`launchctl kickstart -k gui/$(id -u)/com.sunnycao.airtodo-sync`。

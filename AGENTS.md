@@ -37,12 +37,14 @@ bash scripts/iteration-closeout.sh --workspace --message "<说明>"
 
 ## Mac 本地自动同步
 
-Mac 上由 launchd 用户代理 `com.sunnycao.airtodo-sync` 每 3 分钟运行 `/Users/sunnycao/airtodo-mac-sync.sh`：
+Mac 上由 launchd 用户代理 `com.sunnycao.airtodo-sync` 常驻运行 `/Users/sunnycao/airtodo-watch.js`：
 
-- 公开仓库自动 fetch 并快进拉取远端更新；发现 `web-experience/`、`docs/development/`、`e2e/`、`scripts/`、`AGENTS.md`、`.github/workflows/` 变更且文件静默 120 秒后，自动调用 `scripts/iteration-closeout.sh --release` 完成检查、提交、推送、按需等待发布与线上冒烟验证。
-- 私有工作区自动拉取云电脑推送的新内容，将较新的产品资料回写到 Mac 本地，再通过 `sync-from-mac.sh` 提交推送。
+- 监听 `/Users/sunnycao/Airtodo` 的文件变化（忽略 `.git`、`node_modules`、构建缓存等）；本地改动静默 90 秒后触发 `/Users/sunnycao/airtodo-mac-sync.sh`，不是固定高频轮询。
+- 每 15 分钟仅做一次远端拉取与补同步，用于接收云电脑推送。
+- 公开仓库发现 `web-experience/`、`docs/development/`、`e2e/`、`scripts/`、`AGENTS.md`、`.github/workflows/` 变更且静默 60 秒后，自动调用 `scripts/iteration-closeout.sh --release` 完成检查、提交、推送、按需等待发布与线上冒烟验证。
+- 私有工作区先拉取云电脑内容，将较新的产品资料回写到 Mac 本地，再通过 `sync-from-mac.sh` 提交推送。
 - 日志：`~/Library/Logs/airtodo-mac-sync.log`。
-- 手动触发：`launchctl kickstart -k gui/$(id -u)/com.sunnycao.airtodo-sync`，或直接运行 `bash /Users/sunnycao/airtodo-mac-sync.sh`。
+- 手动立即触发：`launchctl kickstart -k gui/$(id -u)/com.sunnycao.airtodo-sync`，或直接运行 `bash /Users/sunnycao/airtodo-mac-sync.sh`。
 
 ## 约束
 
